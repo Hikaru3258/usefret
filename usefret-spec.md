@@ -287,7 +287,9 @@ usefret/
 - **2026-07-21〜22: Phase 1 完了**。F1〜F7 実装、付録A-8の検証値で回帰テスト（`npm test` / node --test）。加えてユーザー要望により F7+（カスタムコード）、F7++（コード命名エンジン＋コードテーブル26種へ拡充）、F7+++（ベース音セレクタ）、F7++++（転回形・別名パネル）、F7+++++（指板タップ編集）を実装。テスト23件・ビルドともパス。
 - **F9 の方針決定（2026-07-22）**: ギター音源はユーザーのDAWプラグインから書き出した音声ファイルを使う。`public/samples/guitar/` に `E2.mp3 A2.mp3 D3.mp3 G3.mp3 B3.mp3 E4.mp3`（開放弦6音。多いほど良い）を置けば Tone.Sampler が読み込む。ファイルが無い間は撥弦風シンセにフォールバック。外部からの音源ダウンロードはしない。
 - **既知の検討事項**: 点灯音のタップが「削除」になったため、ルート以外の単音試聴の代替手段（長押し等）は将来検討。F14（ボイシング/CAGED）は §8 Phase 2 完了条件に含まれないため Phase 2 では後回し。
-- **2026-07-22: Phase 2（F8〜F13）完了**。チューニングは `tuning` 状態がキー文字列またはMIDI配列（カスタム）を取り、`lib/fretboard.js` の `resolveOpenMidis()` で解決。表示範囲は `fretStart/fretEnd`（開始>0でナット・開放非表示、ウィンドウ正規化は `makePosAt`）。音色は `lib/audio.js` の `setSoundType()`＋Sampler（`public/samples/guitar/README.md` 参照）。ダイアトニックは `lib/diatonic.js`（純粋関数）＋パネル独自キー。メトロノームは audio.js の Transport/Loop ラッパー。テスト29件・ビルドパス、モバイル幅で横はみ出しなしを確認。
+- **2026-07-22: Phase 2（F8〜F13）完了**。チューニングは `tuning` 状態がキー文字列またはMIDI配列（カスタム）を取り、`lib/fretboard.js` の `resolveOpenMidis()` で解決。表示範囲は `fretStart/fretEnd`（開始>0でナット・開放非表示、ウィンドウ正規化は `makePosAt`）。音色は `lib/audio.js` の `setSoundType()`＋Sampler（`public/samples/guitar/README.md` 参照）。ダイアトニックは `lib/diatonic.js`（純粋関数）。メトロノームは audio.js の Transport/Loop ラッパー。
+- **2026-07-22: 追加でキー選択（F7#）＋カスタム切替時の構成音引き継ぎ＋InfoBar表記統一（コード/カスタムとも「C7 セブンス（7）」形式）を実装**。ダイアトニックのキーは `keyRoot` と共有に変更。
+- **2026-07-22: 総点検チェックポイント** — テスト32件全パス、本番ビルド成功、git作業ツリークリーン、ブラウザ実機でレンダリング正常（実コンソールエラーなし）。Phase 3 に進む準備完了。
 
 ## 9. 開発ルール / 注意点
 
