@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../state/AppContext.jsx";
-import { TUNINGS } from "../data/tunings.js";
 import { activeIntervals } from "../lib/selection.js";
+import { resolveOpenMidis } from "../lib/fretboard.js";
 import { midiAt, pitchClass } from "../lib/fretboard.js";
 import { pcSet, labelFor } from "../lib/theory.js";
 import { playNote } from "../lib/audio.js";
@@ -23,11 +23,12 @@ const BOARD_TOP = STR_TOP - BOARD_PAD;
 const BOARD_BOTTOM = stringY(NUM_STRINGS - 1) + BOARD_PAD;
 const BOARD_MID_Y = (BOARD_TOP + BOARD_BOTTOM) / 2;
 
-// 実物に近いフレット間隔（平均律: 位置 = 1 - 2^(-n/12)）を表示幅に正規化
-function fretPositions(numFrets) {
-  const raw = Array.from({ length: numFrets + 1 }, (_, n) => 1 - Math.pow(2, -n / 12));
-  const total = raw[numFrets];
-  return raw.map(r => NUT_X + (r / total) * BOARD_W);
+// 実物に近いフレット間隔（平均律: 位置 = 1 - 2^(-n/12)）。
+// 表示ウィンドウ [baseIdx..fretEnd] を指板幅に正規化した位置関数を返す。
+function makePosAt(baseIdx, fretEnd) {
+  const raw = n => 1 - Math.pow(2, -n / 12);
+  const span = raw(fretEnd) - raw(baseIdx);
+  return n => NUT_X + ((raw(n) - raw(baseIdx)) / span) * BOARD_W;
 }
 
 // 木目（薄い横線）を決め打ちで描く
@@ -39,17 +40,24 @@ const GRAIN_LINES = [0.09, 0.21, 0.33, 0.44, 0.58, 0.69, 0.81, 0.92].map((t, i) 
 
 export default function Fretboard() {
   const app = useApp();
-  const { root, mode, notation, tuning, fretEnd, bass, update } = app;
+  const { root, mode, notation, tuning, fretStart, fretEnd, bass, update } = app;
   const [pulse, setPulse] = useState(null); // { key, seq, isRoot, x, y }
 
-  const openMidis = TUNINGS[tuning].open;
+  const openMidis = resolveOpenMidis(tuning);
   const intervals = activeIntervals(app);
   const tones = useMemo(() => pcSet(root, intervals), [root, intervals]);
   // オンコードのベース音（構成音に含まれない場合だけ、専用スタイルで追加表示）
   const bassPc = mode !== "scale" && bass != null && !tones.has(bass) ? bass : null;
-  const fx = useMemo(() => fretPositions(fretEnd), [fretEnd]);
 
-  const noteX = (fret) => (fret === 0 ? OPEN_X : (fx[fret - 1] + fx[fret]) / 2);
+  // 表示ウィンドウ。fretStart>0 のときは開放弦ゾーンとナットを隠し、手前のフレットを左端に置く
+  const baseIdx = fretStart === 0 ? 0 : fretStart - 1;
+  const posAt = useMemo(() => makePosAt(baseIdx, fretEnd), [baseIdx, fretEnd]);
+  const fretList = useMemo(
+    () => Array.from({ length: fretEnd - baseIdx }, (_, i) => baseIdx + 1 + i),
+    [baseIdx, fretEnd]
+  );
+
+  const noteX = (fret) => (fret === 0 ? OPEN_X : (posAt(fret - 1) + posAt(fret)) / 2);
 
   const firePulse = (stringIdx, fret, isRoot) => {
     setPulse(prev => ({
@@ -84,8 +92,42 @@ export default function Fretboard() {
     firePulse(stringIdx, fret, false);
   };
 
+  const setRange = (patch) => update(patch);
+  const startMin = 0;
+  const startMax = Math.min(15, fretEnd - 5);
+  const endMin = fretStart + 5;
+  const endMax = 24;
+
   return (
     <div className="panel fretboard-card">
+      <div className="fret-range" role="group" aria-label="表示フレット範囲">
+        <span className="control-label">表示フレット</span>
+        <div className="fret-range-steppers">
+          <button
+            type="button" className="tuning-step" aria-label="開始フレットを下げる"
+            disabled={fretStart <= startMin}
+            onClick={() => setRange({ fretStart: Math.max(startMin, fretStart - 1) })}
+          >−</button>
+          <span className="fret-range-value">{fretStart === 0 ? "開放" : fretStart}</span>
+          <button
+            type="button" className="tuning-step" aria-label="開始フレットを上げる"
+            disabled={fretStart >= startMax}
+            onClick={() => setRange({ fretStart: Math.min(startMax, fretStart + 1) })}
+          >＋</button>
+          <span className="fret-range-sep">–</span>
+          <button
+            type="button" className="tuning-step" aria-label="終了フレットを下げる"
+            disabled={fretEnd <= endMin}
+            onClick={() => setRange({ fretEnd: Math.max(endMin, fretEnd - 1) })}
+          >−</button>
+          <span className="fret-range-value">{fretEnd}</span>
+          <button
+            type="button" className="tuning-step" aria-label="終了フレットを上げる"
+            disabled={fretEnd >= endMax}
+            onClick={() => setRange({ fretEnd: Math.min(endMax, fretEnd + 1) })}
+          >＋</button>
+        </div>
+      </div>
       <div className="fretboard-scroll">
         <svg
           className="fretboard-svg"
@@ -142,20 +184,20 @@ export default function Fretboard() {
           {/* 指板（木） */}
           <rect
             x={NUT_X} y={BOARD_TOP}
-            width={fx[fretEnd] - NUT_X + 14} height={BOARD_BOTTOM - BOARD_TOP}
+            width={posAt(fretEnd) - NUT_X + 14} height={BOARD_BOTTOM - BOARD_TOP}
             rx="4" fill="url(#woodGrad)"
           />
           {GRAIN_LINES.map((g, i) => (
             <path
               key={i}
-              d={`M ${NUT_X + 6} ${g.y} Q ${NUT_X + BOARD_W / 2} ${g.y + g.bow} ${fx[fretEnd] + 6} ${g.y}`}
+              d={`M ${NUT_X + 6} ${g.y} Q ${NUT_X + BOARD_W / 2} ${g.y + g.bow} ${posAt(fretEnd) + 6} ${g.y}`}
               stroke="#1c120a" strokeWidth="1" fill="none" opacity={g.opacity}
             />
           ))}
 
           {/* ポジションマーク */}
-          {MARKER_FRETS.filter(f => f <= fretEnd).map(f => {
-            const cx = (fx[f - 1] + fx[f]) / 2;
+          {MARKER_FRETS.filter(f => f > baseIdx && f <= fretEnd).map(f => {
+            const cx = (posAt(f - 1) + posAt(f)) / 2;
             return f === 12 ? (
               <g key={f}>
                 <circle cx={cx} cy={BOARD_MID_Y - STR_GAP} r="6.5" fill="url(#pearlGrad)" opacity="0.9" />
@@ -167,19 +209,21 @@ export default function Fretboard() {
           })}
 
           {/* フレット（真鍮） */}
-          {fx.slice(1).map((x, i) => (
-            <rect key={i} x={x - 1.6} y={BOARD_TOP} width="3.2" height={BOARD_BOTTOM - BOARD_TOP} fill="url(#brassGrad)" rx="1.4" />
+          {fretList.map(f => (
+            <rect key={f} x={posAt(f) - 1.6} y={BOARD_TOP} width="3.2" height={BOARD_BOTTOM - BOARD_TOP} fill="url(#brassGrad)" rx="1.4" />
           ))}
 
-          {/* ナット */}
-          <rect x={NUT_X - 5} y={BOARD_TOP - 2} width="9" height={BOARD_BOTTOM - BOARD_TOP + 4} rx="3" fill="url(#nutGrad)" />
+          {/* ナット（開放弦を表示しているときだけ） */}
+          {fretStart === 0 && (
+            <rect x={NUT_X - 5} y={BOARD_TOP - 2} width="9" height={BOARD_BOTTOM - BOARD_TOP + 4} rx="3" fill="url(#nutGrad)" />
+          )}
 
           {/* 弦（低音弦ほど太い） */}
           {openMidis.map((_, i) => (
             <line
               key={i}
               x1={NUT_X - 5} y1={stringY(i)}
-              x2={fx[fretEnd] + 14} y2={stringY(i)}
+              x2={posAt(fretEnd) + 14} y2={stringY(i)}
               stroke={i < 3 ? "#d9cdb4" : "#b39a6f"}
               strokeWidth={1.1 + i * 0.42}
               opacity="0.9"
@@ -187,9 +231,8 @@ export default function Fretboard() {
           ))}
 
           {/* フレット番号 */}
-          {fx.slice(1).map((x, i) => {
-            const f = i + 1;
-            const cx = (fx[f - 1] + fx[f]) / 2;
+          {fretList.map(f => {
+            const cx = (posAt(f - 1) + posAt(f)) / 2;
             const marked = MARKER_FRETS.includes(f);
             return (
               <text
@@ -228,7 +271,8 @@ export default function Fretboard() {
 
           {/* 構成音の円 */}
           {openMidis.map((open, si) =>
-            Array.from({ length: fretEnd + 1 }, (_, f) => {
+            Array.from({ length: fretEnd - fretStart + 1 }, (_, k) => {
+              const f = fretStart + k;
               const midi = midiAt(open, f);
               const pc = pitchClass(midi);
               const isBass = bassPc !== null && pc === bassPc;

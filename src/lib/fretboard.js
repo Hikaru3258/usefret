@@ -10,3 +10,15 @@ export function midiAt(openMidiOfString, fret) {
 export function pitchClass(midi) {
   return ((midi % 12) + 12) % 12;
 }
+
+// tuning 状態（TUNINGSのキー or 各弦MIDI配列）→ 開放弦MIDI配列
+import { TUNINGS } from "../data/tunings.js";
+export function resolveOpenMidis(tuning) {
+  return Array.isArray(tuning) ? tuning : TUNINGS[tuning].open;
+}
+
+// MIDI → 表示名（例: 64 → "E4"）。オクターブは国際式（C4=60）
+const PC_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+export function midiName(midi) {
+  return PC_NAMES[pitchClass(midi)] + (Math.floor(midi / 12) - 1);
+}
