@@ -23,10 +23,15 @@ export async function playNote(midi) {
 }
 
 // コード（同時に鳴らす）。ルートは C3(MIDI48) を基準にする。
-export async function playChord(root, intervals) {
+// bassPc を指定すると、そのピッチクラスをコードの下（C2オクターブ）に重ねる（オンコード用）。
+export async function playChord(root, intervals, bassPc = null) {
   await ensureAudio();
   const base = 48 + root;
-  synth.triggerAttackRelease(intervals.map(i => noteName(base + i)), "2n");
+  const notes = intervals.map(i => noteName(base + i));
+  if (bassPc !== null && bassPc !== root) {
+    notes.unshift(noteName(36 + bassPc)); // 36..47 は常にコードのルート(48+)より低い
+  }
+  synth.triggerAttackRelease(notes, "2n");
 }
 
 // スケール（1音ずつ順番に。最後にオクターブ上のルートまで）

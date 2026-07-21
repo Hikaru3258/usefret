@@ -3,6 +3,7 @@ import RootSelector from "./RootSelector.jsx";
 import ModeTabs from "./ModeTabs.jsx";
 import TypeSelect from "./TypeSelect.jsx";
 import ChordBuilder from "./ChordBuilder.jsx";
+import BassSelector from "./BassSelector.jsx";
 import NotationTabs from "./NotationTabs.jsx";
 import PlayButton from "./PlayButton.jsx";
 
@@ -13,6 +14,7 @@ export default function ControlPanel() {
       <RootSelector />
       <ModeTabs />
       {mode === "custom" ? <ChordBuilder /> : <TypeSelect />}
+      {mode !== "scale" && <BassSelector />}
       <NotationTabs />
       <PlayButton />
     </section>

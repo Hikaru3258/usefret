@@ -4,13 +4,13 @@ import { activeIntervals } from "../lib/selection.js";
 
 export default function PlayButton() {
   const app = useApp();
-  const { root, mode } = app;
+  const { root, mode, bass } = app;
   const isChord = mode !== "scale"; // カスタムも和音として再生
 
   const handlePlay = () => {
     const iv = activeIntervals(app);
     if (isChord) {
-      playChord(root, iv);
+      playChord(root, iv, bass != null && bass !== root ? bass : null);
     } else {
       playScale(root, iv);
     }

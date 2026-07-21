@@ -189,6 +189,16 @@ html, body {
   font-weight: 700;
 }
 
+.iv-btn.is-bass-active {
+  border-color: var(--brass-2);
+  color: #241a0d;
+  background: linear-gradient(180deg, var(--brass-3), var(--brass-2));
+  box-shadow: 0 0 10px rgba(211, 172, 87, 0.35);
+  font-weight: 600;
+}
+
+.iv-btn.is-bass-active .iv-deg { opacity: 0.6; }
+
 /* ---- タブ（モード / 表記） ---- */
 
 .tab-strip {
@@ -348,6 +358,12 @@ html, body {
   background: linear-gradient(180deg, var(--root), var(--root-deep));
   font-weight: 700;
   box-shadow: 0 0 10px rgba(255, 179, 64, 0.4);
+}
+
+.tone-chip.is-bass {
+  border-color: var(--brass-2);
+  color: var(--brass-3);
+  background: #2b2114;
 }
 
 @media (max-width: 640px) {

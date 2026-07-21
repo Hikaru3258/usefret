@@ -39,12 +39,14 @@ const GRAIN_LINES = [0.09, 0.21, 0.33, 0.44, 0.58, 0.69, 0.81, 0.92].map((t, i) 
 
 export default function Fretboard() {
   const app = useApp();
-  const { root, notation, tuning, fretEnd } = app;
+  const { root, mode, notation, tuning, fretEnd, bass } = app;
   const [pulse, setPulse] = useState(null); // { key, seq, isRoot, x, y }
 
   const openMidis = TUNINGS[tuning].open;
   const intervals = activeIntervals(app);
   const tones = useMemo(() => pcSet(root, intervals), [root, intervals]);
+  // オンコードのベース音（構成音に含まれない場合だけ、専用スタイルで追加表示）
+  const bassPc = mode !== "scale" && bass != null && !tones.has(bass) ? bass : null;
   const fx = useMemo(() => fretPositions(fretEnd), [fretEnd]);
 
   const noteX = (fret) => (fret === 0 ? OPEN_X : (fx[fret - 1] + fx[fret]) / 2);
@@ -100,6 +102,11 @@ export default function Fretboard() {
               <stop offset="0%" stopColor="#fff8e8" />
               <stop offset="60%" stopColor="var(--cream)" />
               <stop offset="100%" stopColor="#cbbb97" />
+            </radialGradient>
+            <radialGradient id="bassGrad" cx="0.4" cy="0.35" r="0.85">
+              <stop offset="0%" stopColor="#4a3a24" />
+              <stop offset="60%" stopColor="var(--panel-edge)" />
+              <stop offset="100%" stopColor="#241b13" />
             </radialGradient>
             <filter id="rootGlow" x="-80%" y="-80%" width="260%" height="260%">
               <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
@@ -202,7 +209,8 @@ export default function Fretboard() {
             Array.from({ length: fretEnd + 1 }, (_, f) => {
               const midi = midiAt(open, f);
               const pc = pitchClass(midi);
-              if (!tones.has(pc)) return null;
+              const isBass = bassPc !== null && pc === bassPc;
+              if (!tones.has(pc) && !isBass) return null;
               const isRoot = pc === root;
               const cx = noteX(f);
               const cy = stringY(si);
@@ -212,7 +220,7 @@ export default function Fretboard() {
                   className="note-dot"
                   onClick={() => handleTap(si, f, midi, isRoot)}
                   role="button"
-                  aria-label={`${labelFor(pc, root, notation)} を再生`}
+                  aria-label={`${labelFor(pc, root, notation)}${isBass ? "（ベース音）" : ""} を再生`}
                 >
                   {isRoot && (
                     <circle cx={cx} cy={cy} r="12" fill="var(--root)" opacity="0.55" filter="url(#rootGlow)" />
@@ -220,9 +228,9 @@ export default function Fretboard() {
                   <circle
                     className="note-face"
                     cx={cx} cy={cy} r="11.5"
-                    fill={isRoot ? "url(#rootGrad)" : "url(#toneGrad)"}
-                    stroke={isRoot ? "var(--root-deep)" : "#a3956f"}
-                    strokeWidth="1"
+                    fill={isRoot ? "url(#rootGrad)" : isBass ? "url(#bassGrad)" : "url(#toneGrad)"}
+                    stroke={isRoot ? "var(--root-deep)" : isBass ? "var(--brass-2)" : "#a3956f"}
+                    strokeWidth={isBass ? 1.5 : 1}
                   />
                   <text
                     x={cx} y={cy + 3.6}
@@ -230,7 +238,7 @@ export default function Fretboard() {
                     fontFamily="var(--font-mono)"
                     fontSize={notation === "do" ? 9 : 10.5}
                     fontWeight={isRoot ? 700 : 500}
-                    fill="#2a1c0c"
+                    fill={isBass ? "var(--brass-3)" : "#2a1c0c"}
                     style={{ pointerEvents: "none", userSelect: "none" }}
                   >
                     {labelFor(pc, root, notation)}

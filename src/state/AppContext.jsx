@@ -6,6 +6,7 @@ const initialState = {
   chordType: "M",     // data/chords.js のキー
   scaleType: "major", // data/scales.js のキー
   customIv: [0, 4, 7], // カスタムコードのインターバル（0=ルートは常に含む）
+  bass: null,         // オンコードのベース音ピッチクラス（null=ルートと同じ）
   notation: "en",     // "en"(英語) | "do"(ドレミ) | "deg"(度数)
   tuning: "standard", // data/tunings.js のキー（Phase 2〜）
   soundType: "synth", // "synth" | "guitar"（Phase 2〜）
