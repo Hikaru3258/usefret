@@ -4,25 +4,33 @@ import { SCALES } from "../data/scales.js";
 import { NOTES_EN } from "../data/notes.js";
 import { chordToneLabels, labelFor } from "../lib/theory.js";
 import { activeIntervals, matchChordKey } from "../lib/selection.js";
+import { analyzeChord, formatChordSymbol } from "../lib/chordName.js";
 
 export default function InfoBar() {
   const app = useApp();
   const { root, mode, chordType, scaleType, notation } = app;
 
   const iv = activeIntervals(app);
+  const symbolNotation = notation === "deg" ? "en" : notation;
+
+  // タイトルのルート名：度数表記のときは英語音名で示す（"1 メジャー" では意味が通らないため）
+  let rootLabel = notation === "deg" ? NOTES_EN[root] : labelFor(root, root, notation);
   let name;
   if (mode === "chord") {
     name = CHORDS[chordType].name;
   } else if (mode === "scale") {
     name = SCALES[scaleType].name;
   } else {
-    // カスタム：既知のコードと一致すればその名前を出す
+    // カスタム：命名エンジンで解釈（分数コード含む）。タイトルはシンボル表示にする
+    const analysis = analyzeChord(root, iv);
+    rootLabel = formatChordSymbol(analysis, symbolNotation);
     const match = matchChordKey(iv);
-    name = match ? `${CHORDS[match].name}（${match}）` : "カスタムコード";
+    if (analysis.single) name = "単音";
+    else if (analysis.slash) name = "分数コード（オンコード）";
+    else if (match) name = `${CHORDS[match].name}（${match}）`;
+    else name = "カスタムコード";
   }
 
-  // タイトルのルート名：度数表記のときは英語音名で示す（"1 メジャー" では意味が通らないため）
-  const rootLabel = notation === "deg" ? NOTES_EN[root] : labelFor(root, root, notation);
   const tones = chordToneLabels(root, iv, notation);
 
   return (
