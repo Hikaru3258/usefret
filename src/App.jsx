@@ -1,0 +1,22 @@
+import { AppProvider } from "./state/AppContext.jsx";
+import ControlPanel from "./components/ControlPanel.jsx";
+import Fretboard from "./components/Fretboard.jsx";
+import InfoBar from "./components/InfoBar.jsx";
+
+export default function App() {
+  return (
+    <AppProvider>
+      <div className="app">
+        <header className="app-header">
+          <h1 className="app-title">Usefret</h1>
+          <p className="app-tagline">指板を見て、鳴らして、確かめる。</p>
+        </header>
+        <main style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
+          <ControlPanel />
+          <Fretboard />
+          <InfoBar />
+        </main>
+      </div>
+    </AppProvider>
+  );
+}

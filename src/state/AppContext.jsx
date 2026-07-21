@@ -1,0 +1,35 @@
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+
+const initialState = {
+  root: 0,            // ルートのピッチクラス 0..11 （0=C）
+  mode: "chord",      // "chord" | "scale"
+  chordType: "M",     // data/chords.js のキー
+  scaleType: "major", // data/scales.js のキー
+  notation: "en",     // "en"(英語) | "do"(ドレミ) | "deg"(度数)
+  tuning: "standard", // data/tunings.js のキー（Phase 2〜）
+  soundType: "synth", // "synth" | "guitar"（Phase 2〜）
+  fretStart: 0,       // 表示開始フレット（スマホ用。Phase 2〜）
+  fretEnd: 22,        // 表示終端フレット
+  progression: [],    // コード進行 [{root, type}]（Phase 3〜）
+};
+
+const AppContext = createContext(null);
+
+export function AppProvider({ children }) {
+  const [state, setState] = useState(initialState);
+
+  // 部分更新。常に新しいオブジェクトを返す（イミュータブル）
+  const update = useCallback((patch) => {
+    setState(prev => ({ ...prev, ...patch }));
+  }, []);
+
+  const value = useMemo(() => ({ ...state, update }), [state, update]);
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp は AppProvider の内側で使うこと");
+  return ctx;
+}

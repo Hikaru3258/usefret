@@ -1,0 +1,246 @@
+import { useMemo, useState } from "react";
+import { useApp } from "../state/AppContext.jsx";
+import { CHORDS } from "../data/chords.js";
+import { SCALES } from "../data/scales.js";
+import { TUNINGS } from "../data/tunings.js";
+import { midiAt, pitchClass } from "../lib/fretboard.js";
+import { pcSet, labelFor } from "../lib/theory.js";
+import { playNote } from "../lib/audio.js";
+
+// ---- ジオメトリ定数 ----
+const OPEN_X = 54;      // 開放弦サークルの中心X
+const NUT_X = 84;       // ナットの位置
+const BOARD_W = 1060;   // ナット〜最終フレットの幅
+const STR_TOP = 44;     // 1弦（最上段）のY
+const STR_GAP = 30;     // 弦の間隔
+const BOARD_PAD = 16;   // 指板の上下余白
+const NUM_STRINGS = 6;
+const MARKER_FRETS = [3, 5, 7, 9, 12, 15, 17, 19, 21];
+const SVG_W = 1170;
+const SVG_H = 246;
+
+const stringY = (i) => STR_TOP + i * STR_GAP;
+const BOARD_TOP = STR_TOP - BOARD_PAD;
+const BOARD_BOTTOM = stringY(NUM_STRINGS - 1) + BOARD_PAD;
+const BOARD_MID_Y = (BOARD_TOP + BOARD_BOTTOM) / 2;
+
+// 実物に近いフレット間隔（平均律: 位置 = 1 - 2^(-n/12)）を表示幅に正規化
+function fretPositions(numFrets) {
+  const raw = Array.from({ length: numFrets + 1 }, (_, n) => 1 - Math.pow(2, -n / 12));
+  const total = raw[numFrets];
+  return raw.map(r => NUT_X + (r / total) * BOARD_W);
+}
+
+// 木目（薄い横線）を決め打ちで描く
+const GRAIN_LINES = [0.09, 0.21, 0.33, 0.44, 0.58, 0.69, 0.81, 0.92].map((t, i) => ({
+  y: BOARD_TOP + t * (BOARD_BOTTOM - BOARD_TOP),
+  bow: (i % 2 === 0 ? 1 : -1) * (2 + (i % 3)),
+  opacity: 0.05 + (i % 3) * 0.02,
+}));
+
+export default function Fretboard() {
+  const { root, mode, chordType, scaleType, notation, tuning, fretEnd } = useApp();
+  const [pulse, setPulse] = useState(null); // { key, seq, isRoot, x, y }
+
+  const openMidis = TUNINGS[tuning].open;
+  const intervals = mode === "chord" ? CHORDS[chordType].iv : SCALES[scaleType].iv;
+  const tones = useMemo(() => pcSet(root, intervals), [root, intervals]);
+  const fx = useMemo(() => fretPositions(fretEnd), [fretEnd]);
+
+  const noteX = (fret) => (fret === 0 ? OPEN_X : (fx[fret - 1] + fx[fret]) / 2);
+
+  const handleTap = (stringIdx, fret, midi, isRoot) => {
+    playNote(midi);
+    setPulse(prev => ({
+      key: `${stringIdx}-${fret}`,
+      seq: (prev?.seq ?? 0) + 1,
+      isRoot,
+      x: noteX(fret),
+      y: stringY(stringIdx),
+    }));
+  };
+
+  return (
+    <div className="panel fretboard-card">
+      <div className="fretboard-scroll">
+        <svg
+          className="fretboard-svg"
+          viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+          role="img"
+          aria-label="ギター指板"
+        >
+          <defs>
+            <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--wood-hi)" />
+              <stop offset="45%" stopColor="var(--wood-mid)" />
+              <stop offset="100%" stopColor="var(--wood-lo)" />
+            </linearGradient>
+            <linearGradient id="brassGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--brass-1)" />
+              <stop offset="45%" stopColor="var(--brass-3)" />
+              <stop offset="60%" stopColor="var(--brass-2)" />
+              <stop offset="100%" stopColor="var(--brass-1)" />
+            </linearGradient>
+            <linearGradient id="nutGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fffdf4" />
+              <stop offset="50%" stopColor="var(--pearl)" />
+              <stop offset="100%" stopColor="#c9bfa8" />
+            </linearGradient>
+            <radialGradient id="pearlGrad" cx="0.35" cy="0.3" r="0.9">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="55%" stopColor="var(--pearl)" />
+              <stop offset="100%" stopColor="#b6ac95" />
+            </radialGradient>
+            <radialGradient id="rootGrad" cx="0.4" cy="0.35" r="0.85">
+              <stop offset="0%" stopColor="#ffd28a" />
+              <stop offset="55%" stopColor="var(--root)" />
+              <stop offset="100%" stopColor="var(--root-deep)" />
+            </radialGradient>
+            <radialGradient id="toneGrad" cx="0.4" cy="0.35" r="0.85">
+              <stop offset="0%" stopColor="#fff8e8" />
+              <stop offset="60%" stopColor="var(--cream)" />
+              <stop offset="100%" stopColor="#cbbb97" />
+            </radialGradient>
+            <filter id="rootGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {/* 指板（木） */}
+          <rect
+            x={NUT_X} y={BOARD_TOP}
+            width={fx[fretEnd] - NUT_X + 14} height={BOARD_BOTTOM - BOARD_TOP}
+            rx="4" fill="url(#woodGrad)"
+          />
+          {GRAIN_LINES.map((g, i) => (
+            <path
+              key={i}
+              d={`M ${NUT_X + 6} ${g.y} Q ${NUT_X + BOARD_W / 2} ${g.y + g.bow} ${fx[fretEnd] + 6} ${g.y}`}
+              stroke="#1c120a" strokeWidth="1" fill="none" opacity={g.opacity}
+            />
+          ))}
+
+          {/* ポジションマーク */}
+          {MARKER_FRETS.filter(f => f <= fretEnd).map(f => {
+            const cx = (fx[f - 1] + fx[f]) / 2;
+            return f === 12 ? (
+              <g key={f}>
+                <circle cx={cx} cy={BOARD_MID_Y - STR_GAP} r="6.5" fill="url(#pearlGrad)" opacity="0.9" />
+                <circle cx={cx} cy={BOARD_MID_Y + STR_GAP} r="6.5" fill="url(#pearlGrad)" opacity="0.9" />
+              </g>
+            ) : (
+              <circle key={f} cx={cx} cy={BOARD_MID_Y} r="6.5" fill="url(#pearlGrad)" opacity="0.85" />
+            );
+          })}
+
+          {/* フレット（真鍮） */}
+          {fx.slice(1).map((x, i) => (
+            <rect key={i} x={x - 1.6} y={BOARD_TOP} width="3.2" height={BOARD_BOTTOM - BOARD_TOP} fill="url(#brassGrad)" rx="1.4" />
+          ))}
+
+          {/* ナット */}
+          <rect x={NUT_X - 5} y={BOARD_TOP - 2} width="9" height={BOARD_BOTTOM - BOARD_TOP + 4} rx="3" fill="url(#nutGrad)" />
+
+          {/* 弦（低音弦ほど太い） */}
+          {openMidis.map((_, i) => (
+            <line
+              key={i}
+              x1={NUT_X - 5} y1={stringY(i)}
+              x2={fx[fretEnd] + 14} y2={stringY(i)}
+              stroke={i < 3 ? "#d9cdb4" : "#b39a6f"}
+              strokeWidth={1.1 + i * 0.42}
+              opacity="0.9"
+            />
+          ))}
+
+          {/* フレット番号 */}
+          {fx.slice(1).map((x, i) => {
+            const f = i + 1;
+            const cx = (fx[f - 1] + fx[f]) / 2;
+            const marked = MARKER_FRETS.includes(f);
+            return (
+              <text
+                key={f} x={cx} y={BOARD_BOTTOM + 22}
+                textAnchor="middle"
+                fontFamily="var(--font-mono)" fontSize="10"
+                fill={marked ? "var(--brass-2)" : "var(--text-dim)"}
+              >
+                {f}
+              </text>
+            );
+          })}
+
+          {/* 開放弦名（左端） */}
+          {openMidis.map((m, i) => (
+            <text
+              key={i} x={16} y={stringY(i) + 3.5}
+              fontFamily="var(--font-mono)" fontSize="12"
+              fill="var(--text-dim)"
+            >
+              {labelFor(pitchClass(m), root, notation === "deg" ? "en" : notation)}
+            </text>
+          ))}
+
+          {/* タップ時のパルスリング */}
+          {pulse && (
+            <circle
+              key={pulse.seq}
+              className="pulse-ring"
+              cx={pulse.x} cy={pulse.y} r="13"
+              fill="none"
+              stroke={pulse.isRoot ? "var(--root)" : "var(--cream)"}
+              strokeWidth="2"
+            />
+          )}
+
+          {/* 構成音の円 */}
+          {openMidis.map((open, si) =>
+            Array.from({ length: fretEnd + 1 }, (_, f) => {
+              const midi = midiAt(open, f);
+              const pc = pitchClass(midi);
+              if (!tones.has(pc)) return null;
+              const isRoot = pc === root;
+              const cx = noteX(f);
+              const cy = stringY(si);
+              return (
+                <g
+                  key={`${si}-${f}`}
+                  className="note-dot"
+                  onClick={() => handleTap(si, f, midi, isRoot)}
+                  role="button"
+                  aria-label={`${labelFor(pc, root, notation)} を再生`}
+                >
+                  {isRoot && (
+                    <circle cx={cx} cy={cy} r="12" fill="var(--root)" opacity="0.55" filter="url(#rootGlow)" />
+                  )}
+                  <circle
+                    className="note-face"
+                    cx={cx} cy={cy} r="11.5"
+                    fill={isRoot ? "url(#rootGrad)" : "url(#toneGrad)"}
+                    stroke={isRoot ? "var(--root-deep)" : "#a3956f"}
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={cx} y={cy + 3.6}
+                    textAnchor="middle"
+                    fontFamily="var(--font-mono)"
+                    fontSize={notation === "do" ? 9 : 10.5}
+                    fontWeight={isRoot ? 700 : 500}
+                    fill="#2a1c0c"
+                    style={{ pointerEvents: "none", userSelect: "none" }}
+                  >
+                    {labelFor(pc, root, notation)}
+                  </text>
+                </g>
+              );
+            })
+          )}
+        </svg>
+      </div>
+    </div>
+  );
+}
