@@ -21,7 +21,7 @@ export default function InfoBar() {
   if (mode === "chord") {
     name = CHORDS[chordType].name;
     if (hasBass) {
-      rootLabel = `${rootLabel}/${symbolNames[bass]}`;
+      rootLabel = `${symbolNames[root]}${nameIntervals(iv).suffix}/${symbolNames[bass]}`;
       name += "・オンコード";
     }
   } else if (mode === "scale") {

@@ -366,6 +366,72 @@ html, body {
   background: #2b2114;
 }
 
+/* ---- 転回形・別名パネル ---- */
+
+.equiv-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem 1.2rem;
+}
+
+.equiv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.equiv-row .control-label {
+  min-width: 7.5rem;
+}
+
+.equiv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.alt-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.35rem 0.7rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #201810;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.alt-chip .alt-symbol {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.1;
+}
+
+.alt-chip .alt-sub {
+  font-size: 0.62rem;
+  line-height: 1;
+  color: var(--text-dim);
+}
+
+.alt-chip:hover { border-color: var(--brass-1); color: var(--brass-3); }
+.alt-chip:focus-visible { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+.alt-chip:active { transform: translateY(1px); }
+
+.alt-chip.is-active {
+  border-color: var(--brass-2);
+  color: #241a0d;
+  background: linear-gradient(180deg, var(--brass-3), var(--brass-2));
+  box-shadow: 0 0 10px rgba(211, 172, 87, 0.35);
+  font-weight: 600;
+}
+
+.alt-chip.is-active .alt-sub { color: #3a2c14; }
+
 @media (max-width: 640px) {
   .control-panel { gap: 0.8rem 1.1rem; }
   .type-select { min-width: 100%; }

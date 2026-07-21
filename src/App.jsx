@@ -2,6 +2,7 @@ import { AppProvider } from "./state/AppContext.jsx";
 import ControlPanel from "./components/ControlPanel.jsx";
 import Fretboard from "./components/Fretboard.jsx";
 import InfoBar from "./components/InfoBar.jsx";
+import InversionsPanel from "./components/InversionsPanel.jsx";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <ControlPanel />
           <Fretboard />
           <InfoBar />
+          <InversionsPanel />
         </main>
       </div>
     </AppProvider>
