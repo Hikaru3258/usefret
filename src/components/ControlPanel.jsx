@@ -5,6 +5,8 @@ import TypeSelect from "./TypeSelect.jsx";
 import ChordBuilder from "./ChordBuilder.jsx";
 import BassSelector from "./BassSelector.jsx";
 import NotationTabs from "./NotationTabs.jsx";
+import TuningSelector from "./TuningSelector.jsx";
+import SoundToggle from "./SoundToggle.jsx";
 import PlayButton from "./PlayButton.jsx";
 
 export default function ControlPanel() {
@@ -16,6 +18,8 @@ export default function ControlPanel() {
       {mode === "custom" ? <ChordBuilder /> : <TypeSelect />}
       {mode !== "scale" && <BassSelector />}
       <NotationTabs />
+      <TuningSelector />
+      <SoundToggle />
       <PlayButton />
     </section>
   );
