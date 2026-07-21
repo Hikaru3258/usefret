@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { decodeHash } from "../lib/share.js";
 
 const initialState = {
   root: 0,            // ルートのピッチクラス 0..11 （0=C）
@@ -14,12 +15,20 @@ const initialState = {
   fretStart: 0,       // 表示開始フレット（スマホ用。Phase 2〜）
   fretEnd: 22,        // 表示終端フレット
   progression: [],    // コード進行 [{root, type}]（Phase 3〜）
+  handed: "right",    // "right" | "left"（左利き反転。Phase 4〜）
 };
 
 const AppContext = createContext(null);
 
+// URLハッシュに共有状態があれば初期状態に反映する（F24）
+function seededInitialState() {
+  if (typeof location === "undefined" || !location.hash) return initialState;
+  const patch = decodeHash(location.hash);
+  return patch ? { ...initialState, ...patch } : initialState;
+}
+
 export function AppProvider({ children }) {
-  const [state, setState] = useState(initialState);
+  const [state, setState] = useState(seededInitialState);
 
   // 部分更新。常に新しいオブジェクトを返す（イミュータブル）
   const update = useCallback((patch) => {
