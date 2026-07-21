@@ -109,6 +109,11 @@ html, body {
   min-width: 2.5rem;
   height: 2.5rem;
   padding: 0 0.45rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.06rem;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: linear-gradient(180deg, #2c2115, #221a10);
@@ -129,6 +134,31 @@ html, body {
   background: linear-gradient(180deg, var(--root), var(--root-deep));
   box-shadow: 0 0 14px rgba(255, 179, 64, 0.45);
   font-weight: 700;
+}
+
+.root-btn.has-deg { height: 3rem; }
+
+.root-btn .root-deg {
+  font-size: 0.58rem;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.control-label-note {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.degree-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--brass-2);
+  color: var(--brass-3);
+  background: #2b2114;
+  align-self: center;
 }
 
 /* ---- カスタムコードビルダー ---- */

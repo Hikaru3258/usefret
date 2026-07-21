@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { resolveOpenMidis, midiName, pitchClass } from "../src/lib/fretboard.js";
 import { NOTES_EN } from "../src/data/notes.js";
 import { CHORDS } from "../src/data/chords.js";
-import { diatonicChords } from "../src/lib/diatonic.js";
+import { diatonicChords, romanForChord } from "../src/lib/diatonic.js";
 
 test("resolveOpenMidis: キーはテーブル参照、配列はそのまま返す", () => {
   assert.deepEqual(resolveOpenMidis("standard"), [64, 59, 55, 50, 45, 40]);
@@ -48,4 +48,25 @@ test("ダイアトニックのコード種類はすべて CHORDS に存在する
       assert.ok(CHORDS[c.chordKey], `CHORDS.${c.chordKey} が未定義`);
     }
   }
+});
+
+test("romanForChord: キーCでの度数表記", () => {
+  // C → I, Dm → ii, G7 → V7, FM7 → IVM7, Bdim → vii°
+  assert.equal(romanForChord(0, 0, [0, 4, 7], ""), "I");
+  assert.equal(romanForChord(0, 2, [0, 3, 7], "m"), "ii");
+  assert.equal(romanForChord(0, 7, [0, 4, 7, 10], "7"), "V7");
+  assert.equal(romanForChord(0, 5, [0, 4, 7, 11], "M7"), "IVM7");
+  assert.equal(romanForChord(0, 11, [0, 3, 6], "dim"), "vii°");
+  assert.equal(romanForChord(0, 11, [0, 3, 6, 10], "m7♭5"), "vii7♭5");
+});
+
+test("romanForChord: 非ダイアトニックは変化記号付き（キーCの E♭ → ♭III、A♭ → ♭VI）", () => {
+  assert.equal(romanForChord(0, 3, [0, 4, 7], ""), "♭III");
+  assert.equal(romanForChord(0, 8, [0, 4, 7], ""), "♭VI");
+  assert.equal(romanForChord(0, 3, [0, 3, 7], "m"), "♭iii");
+});
+
+test("romanForChord: キーが変われば度数も変わる（Dm は キーC で ii、キーF で vi）", () => {
+  assert.equal(romanForChord(0, 2, [0, 3, 7], "m"), "ii");
+  assert.equal(romanForChord(5, 2, [0, 3, 7], "m"), "vi");
 });

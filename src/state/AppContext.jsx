@@ -7,6 +7,7 @@ const initialState = {
   scaleType: "major", // data/scales.js のキー
   customIv: [0, 4, 7], // カスタムコードのインターバル（0=ルートは常に含む）
   bass: null,         // オンコードのベース音ピッチクラス（null=ルートと同じ）
+  keyRoot: null,      // 選択中のキー（メジャーキーのルートpc。null=未設定）
   notation: "en",     // "en"(英語) | "do"(ドレミ) | "deg"(度数)
   tuning: "standard", // data/tunings.js のキー（Phase 2〜）
   soundType: "synth", // "synth" | "guitar"（Phase 2〜）

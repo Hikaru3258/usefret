@@ -5,12 +5,12 @@ import { CHORDS } from "../data/chords.js";
 import { diatonicChords } from "../lib/diatonic.js";
 import { nameIntervals } from "../lib/chordName.js";
 
-// ダイアトニックコード表示（F11）。パネル独自のキー選択（メジャーキー）を持ち、
-// タップでそのコードを指板に反映する（キーは変わらない）。
+// ダイアトニックコード表示（F11）。キーはグローバルの keyRoot と共有
+// （未設定なら現在のルートを仮のキーとして表示）。タップでコードを指板に反映。
 export default function DiatonicPanel() {
-  const { root, mode, chordType, notation, update } = useApp();
+  const { root, mode, chordType, notation, keyRoot, update } = useApp();
   const [useSeventh, setUseSeventh] = useState(false);
-  const [key, setKey] = useState(root); // 初期値は現在のルート。以後はパネル内で選択
+  const key = keyRoot ?? root;
 
   const names = notation === "do" ? NOTES_DO : NOTES_EN;
   const chords = diatonicChords(key, useSeventh);
@@ -28,13 +28,14 @@ export default function DiatonicPanel() {
           id="diatonic-key"
           className="type-select key-select"
           value={key}
-          onChange={(e) => setKey(Number(e.target.value))}
+          onChange={(e) => update({ keyRoot: Number(e.target.value) })}
           aria-label="ダイアトニックのキー選択"
         >
           {names.map((n, pc) => (
             <option key={pc} value={pc}>{n} メジャー</option>
           ))}
         </select>
+        {keyRoot == null && <span className="tool-note">（未設定: ルートを仮キー表示）</span>}
         <div className="tab-strip tab-strip-sm" role="tablist" aria-label="三和音/四和音">
           <button
             type="button" role="tab" aria-selected={!useSeventh}

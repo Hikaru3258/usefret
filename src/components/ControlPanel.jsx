@@ -1,5 +1,6 @@
 import { useApp } from "../state/AppContext.jsx";
 import RootSelector from "./RootSelector.jsx";
+import KeySelector from "./KeySelector.jsx";
 import ModeTabs from "./ModeTabs.jsx";
 import TypeSelect from "./TypeSelect.jsx";
 import ChordBuilder from "./ChordBuilder.jsx";
@@ -14,6 +15,7 @@ export default function ControlPanel() {
   return (
     <section className="panel control-panel" aria-label="コントロール">
       <RootSelector />
+      <KeySelector />
       <ModeTabs />
       {mode === "custom" ? <ChordBuilder /> : <TypeSelect />}
       {mode !== "scale" && <BassSelector />}

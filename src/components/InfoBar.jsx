@@ -5,10 +5,11 @@ import { NOTES_EN, NOTES_DO } from "../data/notes.js";
 import { chordToneLabels, labelFor } from "../lib/theory.js";
 import { activeIntervals, matchChordKey } from "../lib/selection.js";
 import { analyzeChord, formatChordSymbol, nameIntervals } from "../lib/chordName.js";
+import { romanForChord } from "../lib/diatonic.js";
 
 export default function InfoBar() {
   const app = useApp();
-  const { root, mode, chordType, scaleType, notation, bass } = app;
+  const { root, mode, chordType, scaleType, notation, bass, keyRoot } = app;
 
   const iv = activeIntervals(app);
   const symbolNotation = notation === "deg" ? "en" : notation;
@@ -46,11 +47,21 @@ export default function InfoBar() {
   const tonePcs = iv.map(i => (root + i) % 12);
   const showBassChip = hasBass && !tonePcs.includes(bass);
 
+  // キー設定時: キーから見た度数（ローマ数字）バッジ
+  const roman = keyRoot != null && mode !== "scale" && iv.length >= 2
+    ? romanForChord(keyRoot, root, iv, nameIntervals(iv).suffix)
+    : null;
+
   return (
     <section className="panel info-bar" aria-label="選択中の情報">
       <h2 className="info-title">
         <span className="info-root">{rootLabel}</span>
         <span>{name}</span>
+        {roman && (
+          <span className="degree-badge" title="選択中のキーから見た度数">
+            {NOTES_EN[keyRoot]}キー: {roman}
+          </span>
+        )}
       </h2>
       <div className="info-tones" aria-label="構成音">
         {showBassChip && (
