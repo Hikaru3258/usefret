@@ -39,7 +39,7 @@ const GRAIN_LINES = [0.09, 0.21, 0.33, 0.44, 0.58, 0.69, 0.81, 0.92].map((t, i) 
 
 export default function Fretboard() {
   const app = useApp();
-  const { root, mode, notation, tuning, fretEnd, bass } = app;
+  const { root, mode, notation, tuning, fretEnd, bass, update } = app;
   const [pulse, setPulse] = useState(null); // { key, seq, isRoot, x, y }
 
   const openMidis = TUNINGS[tuning].open;
@@ -51,8 +51,7 @@ export default function Fretboard() {
 
   const noteX = (fret) => (fret === 0 ? OPEN_X : (fx[fret - 1] + fx[fret]) / 2);
 
-  const handleTap = (stringIdx, fret, midi, isRoot) => {
-    playNote(midi);
+  const firePulse = (stringIdx, fret, isRoot) => {
     setPulse(prev => ({
       key: `${stringIdx}-${fret}`,
       seq: (prev?.seq ?? 0) + 1,
@@ -60,6 +59,29 @@ export default function Fretboard() {
       x: noteX(fret),
       y: stringY(stringIdx),
     }));
+  };
+
+  const handleTap = (stringIdx, fret, midi, isRoot) => {
+    playNote(midi);
+    firePulse(stringIdx, fret, isRoot);
+  };
+
+  // 指板タップで構成音を編集（コード/カスタムモード）。
+  // 表示中がコード定義でも、そのまま customIv に引き継いでカスタムモードへ移行する。
+  const canEdit = mode !== "scale";
+
+  const addTone = (stringIdx, fret, midi, pc) => {
+    const interval = (pc - root + 12) % 12;
+    const next = [...intervals, interval].sort((a, b) => a - b);
+    update({ mode: "custom", customIv: next });
+    playNote(midi);
+    firePulse(stringIdx, fret, false);
+  };
+
+  const removeTone = (stringIdx, fret, pc) => {
+    const interval = (pc - root + 12) % 12;
+    update({ mode: "custom", customIv: intervals.filter(i => i !== interval) });
+    firePulse(stringIdx, fret, false);
   };
 
   return (
@@ -210,17 +232,50 @@ export default function Fretboard() {
               const midi = midiAt(open, f);
               const pc = pitchClass(midi);
               const isBass = bassPc !== null && pc === bassPc;
-              if (!tones.has(pc) && !isBass) return null;
-              const isRoot = pc === root;
+              const isLit = tones.has(pc);
               const cx = noteX(f);
               const cy = stringY(si);
+              if (!isLit && !isBass) {
+                // 空白ポジション：タップで構成音に追加（コード/カスタムモードのみ）
+                if (!canEdit) return null;
+                return (
+                  <g
+                    key={`${si}-${f}`}
+                    className="ghost-dot"
+                    onClick={() => addTone(si, f, midi, pc)}
+                    role="button"
+                    aria-label={`${labelFor(pc, root, notation)} を構成音に追加`}
+                  >
+                    <circle cx={cx} cy={cy} r="11.5" />
+                    <text
+                      x={cx} y={cy + 3.6}
+                      textAnchor="middle"
+                      fontFamily="var(--font-mono)"
+                      fontSize={notation === "do" ? 9 : 10.5}
+                      style={{ pointerEvents: "none", userSelect: "none" }}
+                    >
+                      {labelFor(pc, root, notation)}
+                    </text>
+                  </g>
+                );
+              }
+              const isRoot = pc === root;
+              // ルートとベース音は再生のみ。それ以外の点灯音はタップで構成音から外す
+              const isRemovable = canEdit && isLit && !isRoot;
+              const onTap = isRemovable
+                ? () => removeTone(si, f, pc)
+                : () => handleTap(si, f, midi, isRoot);
               return (
                 <g
                   key={`${si}-${f}`}
                   className="note-dot"
-                  onClick={() => handleTap(si, f, midi, isRoot)}
+                  onClick={onTap}
                   role="button"
-                  aria-label={`${labelFor(pc, root, notation)}${isBass ? "（ベース音）" : ""} を再生`}
+                  aria-label={
+                    isRemovable
+                      ? `${labelFor(pc, root, notation)} を構成音から外す`
+                      : `${labelFor(pc, root, notation)}${isBass ? "（ベース音）" : ""} を再生`
+                  }
                 >
                   {isRoot && (
                     <circle cx={cx} cy={cy} r="12" fill="var(--root)" opacity="0.55" filter="url(#rootGlow)" />

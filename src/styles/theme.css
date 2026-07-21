@@ -299,6 +299,21 @@ html, body {
 .note-dot circle { transition: filter 120ms ease; }
 .note-dot:hover .note-face { filter: brightness(1.15); }
 
+/* 空白ポジション（タップで構成音に追加）。ホバーで薄く見える */
+.ghost-dot { cursor: pointer; }
+.ghost-dot circle {
+  fill: var(--cream);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.ghost-dot text {
+  fill: #2a1c0c;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.ghost-dot:hover circle { opacity: 0.3; }
+.ghost-dot:hover text { opacity: 0.65; }
+
 @keyframes pulse-ring {
   0%   { r: 13; opacity: 0.85; }
   100% { r: 26; opacity: 0; }
