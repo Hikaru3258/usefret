@@ -20,9 +20,11 @@ export default function InfoBar() {
   let rootLabel = notation === "deg" ? NOTES_EN[root] : labelFor(root, root, notation);
   let name;
   if (mode === "chord") {
-    name = CHORDS[chordType].name;
+    // カスタムモードと表記を統一：ルート欄にコード記号（例 C7）、名前欄に「日本語名（キー）」
+    rootLabel = `${symbolNames[root]}${nameIntervals(iv).suffix}`;
+    name = `${CHORDS[chordType].name}（${chordType}）`;
     if (hasBass) {
-      rootLabel = `${symbolNames[root]}${nameIntervals(iv).suffix}/${symbolNames[bass]}`;
+      rootLabel += `/${symbolNames[bass]}`;
       name += "・オンコード";
     }
   } else if (mode === "scale") {
