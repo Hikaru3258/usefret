@@ -137,3 +137,81 @@ export function setMetronomeBpm(bpm) {
 export function isMetronomeRunning() {
   return metroLoop !== null;
 }
+
+function ensureMetroSynth() {
+  if (!metroSynth) {
+    metroSynth = new Tone.MembraneSynth({
+      octaves: 2,
+      pitchDecay: 0.015,
+      envelope: { attack: 0.001, decay: 0.12, sustain: 0 },
+      volume: -4,
+    }).toDestination();
+  }
+  return metroSynth;
+}
+
+// ---- コード進行の自動再生（F16/F17） ----
+let progLoop = null;
+
+// steps: [{root, chordType, bass, iv}]（iv=インターバル配列）。
+// opts: { bpm, beatsPerChord, withClick, loop, onStep(index, timeSec) }
+// onStep は各コードの頭で呼ばれる（React側で表示を切り替える）。Tone.Draw で描画時刻に同期。
+export async function startProgression(steps, opts) {
+  await ensureAudio();
+  stopProgression();
+  const { bpm, beatsPerChord, withClick, loop, onStep } = opts;
+  Tone.Transport.bpm.value = bpm;
+  ensureMetroSynth();
+
+  let beat = 0;   // 通し拍数
+  let idx = 0;    // 現在のコード番号
+  let done = false;
+
+  progLoop = new Tone.Loop((time) => {
+    const beatInChord = beat % beatsPerChord;
+
+    if (withClick) {
+      const accent = beatInChord === 0;
+      metroSynth.triggerAttackRelease(accent ? "C5" : "C4", "16n", time, accent ? 1 : 0.5);
+    }
+
+    if (beatInChord === 0) {
+      if (done) {                 // ループ無しで最後まで鳴らし切ったら停止
+        Tone.Draw.schedule(() => stopProgression(), time);
+        return;
+      }
+      const step = steps[idx];
+      const base = 48 + step.root;
+      const notes = step.iv.map(i => noteName(base + i));
+      if (step.bass != null && step.bass !== step.root) {
+        notes.unshift(noteName(36 + step.bass));
+      }
+      inst().triggerAttackRelease(notes, `0:${beatsPerChord}:0`, time);
+
+      const current = idx;
+      Tone.Draw.schedule(() => onStep && onStep(current), time);
+
+      idx += 1;
+      if (idx >= steps.length) {
+        if (loop) idx = 0;
+        else done = true;         // 次の頭で停止
+      }
+    }
+    beat += 1;
+  }, "4n").start(0);
+
+  Tone.Transport.start();
+}
+
+export function stopProgression() {
+  if (progLoop) {
+    progLoop.dispose();
+    progLoop = null;
+  }
+  Tone.Transport.stop();
+  Tone.Transport.cancel();
+}
+
+export function isProgressionRunning() {
+  return progLoop !== null;
+}
