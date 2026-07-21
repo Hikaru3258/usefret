@@ -662,6 +662,157 @@ html, body {
 .metro-toggle { padding: 0.45rem 1rem; }
 .metro-toggle.is-running { border-color: var(--root); color: var(--root); }
 
+/* ---- コード進行（F15〜F18） ---- */
+
+.prog-panel { gap: 0.9rem; }
+
+.prog-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.prog-text {
+  flex: 1 1 16rem;
+  min-width: 12rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #201810;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.prog-text:focus-visible { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+.prog-text::placeholder { color: var(--text-dim); }
+
+.prog-btn {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #2c2115, #221a10);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.prog-btn:hover { border-color: var(--brass-1); color: var(--brass-3); }
+.prog-btn:focus-visible { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+.prog-clear { margin-left: auto; }
+
+.prog-warn { font-size: 0.78rem; color: var(--root-deep); }
+.prog-empty { font-size: 0.82rem; color: var(--text-dim); }
+
+.prog-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.prog-chip {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #201810;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.prog-chip.is-playing {
+  border-color: var(--root);
+  box-shadow: 0 0 14px rgba(255, 179, 64, 0.5);
+}
+
+.prog-chip-load {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.4rem 0.55rem 0.45rem 0.6rem;
+  border: none;
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+}
+
+.prog-chip-load:hover { color: var(--brass-3); }
+.prog-chip.is-playing .prog-chip-load { color: var(--root); }
+
+.prog-chip-num {
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.prog-chip-sym {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.prog-chip-del {
+  padding: 0 0.5rem;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.prog-chip-del:hover { color: var(--root-deep); background: #2b1a12; }
+
+.prog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+}
+
+.prog-play { padding: 0.5rem 1.1rem; }
+.prog-play.is-running { border-color: var(--root); color: var(--root); }
+
+.prog-field {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.prog-field input[type="range"] { width: 8rem; accent-color: var(--brass-2); }
+
+.prog-bpm {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--cream);
+  min-width: 2.2rem;
+  text-align: right;
+}
+
+.prog-check {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.prog-check input { accent-color: var(--brass-2); }
+
+.prog-transpose {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.prog-field-label { font-size: 0.78rem; color: var(--text-dim); }
+
 @media (max-width: 640px) {
   .control-panel { gap: 0.8rem 1.1rem; }
   .type-select { min-width: 100%; }
