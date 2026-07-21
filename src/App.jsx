@@ -3,6 +3,9 @@ import ControlPanel from "./components/ControlPanel.jsx";
 import Fretboard from "./components/Fretboard.jsx";
 import InfoBar from "./components/InfoBar.jsx";
 import InversionsPanel from "./components/InversionsPanel.jsx";
+import DiatonicPanel from "./components/DiatonicPanel.jsx";
+import CircleOfFifths from "./components/CircleOfFifths.jsx";
+import Metronome from "./components/Metronome.jsx";
 
 export default function App() {
   return (
@@ -17,6 +20,11 @@ export default function App() {
           <Fretboard />
           <InfoBar />
           <InversionsPanel />
+          <div className="tool-grid">
+            <DiatonicPanel />
+            <Metronome />
+            <CircleOfFifths />
+          </div>
         </main>
       </div>
     </AppProvider>

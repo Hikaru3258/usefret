@@ -447,6 +447,191 @@ html, body {
 
 .alt-chip.is-active .alt-sub { color: #3a2c14; }
 
+/* ---- チューニング（カスタム各弦） ---- */
+
+.tuning-select { min-width: 11rem; }
+
+.tuning-strings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+}
+
+.tuning-string {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tuning-string-label {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.tuning-note {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  min-width: 2.4rem;
+  text-align: center;
+  color: var(--cream);
+}
+
+.tuning-step {
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #201810;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.tuning-step:hover:not(:disabled) { border-color: var(--brass-1); color: var(--brass-3); }
+.tuning-step:focus-visible { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+.tuning-step:disabled { opacity: 0.35; cursor: default; }
+
+/* ---- 表示フレット範囲 ---- */
+
+.fret-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0 0.8rem 0.6rem;
+}
+
+.fret-range-steppers {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.fret-range-value {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  min-width: 2.6rem;
+  text-align: center;
+  color: var(--cream);
+}
+
+.fret-range-sep { color: var(--text-dim); }
+
+/* ---- ツールパネル（ダイアトニック/五度圏/メトロノーム） ---- */
+
+.tool-grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  align-items: start;
+}
+
+.tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.9rem 1.2rem 1rem;
+}
+
+.tool-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.9rem;
+}
+
+.tool-title {
+  font-size: 0.95rem;
+  color: var(--brass-3);
+  letter-spacing: 0.04em;
+}
+
+.tool-note {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.tab-strip-sm .tab-btn { padding: 0.32rem 0.7rem; font-size: 0.78rem; }
+
+.key-select {
+  min-width: 8.5rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  font-size: 0.8rem;
+}
+
+/* 五度圏 */
+
+.cof-svg {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  margin: 0 auto;
+  height: auto;
+}
+
+.cof-node { cursor: pointer; }
+
+.cof-node circle {
+  fill: #201810;
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: fill 150ms ease, stroke 150ms ease;
+}
+
+.cof-node text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text);
+  pointer-events: none;
+  user-select: none;
+}
+
+.cof-minor text { font-size: 10px; fill: var(--text-dim); }
+
+.cof-node:hover circle { stroke: var(--brass-2); }
+
+.cof-node.is-active circle {
+  fill: var(--root);
+  stroke: var(--root-deep);
+}
+
+.cof-node.is-active text { fill: #241a0d; font-weight: 700; }
+
+/* メトロノーム */
+
+.metro-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.metro-slider {
+  width: 100%;
+  accent-color: var(--brass-2);
+}
+
+.metro-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+
+.metro-bpm {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  min-width: 3rem;
+  text-align: center;
+  color: var(--cream);
+}
+
+.metro-toggle { padding: 0.45rem 1rem; }
+.metro-toggle.is-running { border-color: var(--root); color: var(--root); }
+
 @media (max-width: 640px) {
   .control-panel { gap: 0.8rem 1.1rem; }
   .type-select { min-width: 100%; }
