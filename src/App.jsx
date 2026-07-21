@@ -7,6 +7,9 @@ import DiatonicPanel from "./components/DiatonicPanel.jsx";
 import CircleOfFifths from "./components/CircleOfFifths.jsx";
 import Metronome from "./components/Metronome.jsx";
 import ProgressionBar from "./components/ProgressionBar.jsx";
+import ScaleSuggestPanel from "./components/ScaleSuggestPanel.jsx";
+import LibraryPanel from "./components/LibraryPanel.jsx";
+import Tuner from "./components/Tuner.jsx";
 
 export default function App() {
   return (
@@ -24,8 +27,11 @@ export default function App() {
           <ProgressionBar />
           <div className="tool-grid">
             <DiatonicPanel />
+            <ScaleSuggestPanel />
             <Metronome />
             <CircleOfFifths />
+            <Tuner />
+            <LibraryPanel />
           </div>
         </main>
       </div>

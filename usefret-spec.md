@@ -275,10 +275,14 @@ usefret/
 - [x] メトロノーム連動でバッキングとして鳴る（クリック ON/OFF・1コードの拍数・ループ）
 - [x] 進行の移調ができる（±半音で進行全体をトランスポーズ）
 
-### Phase 4 完了条件
-- [ ] コード・進行を端末内に保存・呼び出しできる
-- [ ] 指板で押さえた音からコード名を判定できる
-- [ ] （以降 F22〜F25 は個別に）
+### Phase 4 完了条件 ✅（2026-07-22 完了）
+- [x] コード・進行を端末内に保存・呼び出しできる（F19: localStorage `usefret.library.v1`、マイライブラリパネル）
+- [x] 指板で押さえた音からコード名を判定できる（F21: カスタムモードの指板タップ→命名エンジンが再判定。テンション/分数込み）
+- [x] F22 進行→スケール提案（`lib/suggest.js`。カバー数でランク、タップでスケール適用）
+- [x] F23 チューナー（`lib/pitch.js` 自己相関＋getUserMedia。合成波でユニットテスト済み。実マイク検証は環境制約で未実施）
+- [x] F24 URL共有（`lib/share.js`。状態をbase64ハッシュ化、起動時に復元。クリップボードコピー）
+- [x] F25 多弦・左利き（7弦/ベース4弦チューニング追加、指板を動的弦数化＋左右反転）
+- [ ] F20 アカウント制同期（将来・バックエンド必要のため未着手）
 
 ---
 
@@ -290,6 +294,7 @@ usefret/
 - **2026-07-22: Phase 2（F8〜F13）完了**。チューニングは `tuning` 状態がキー文字列またはMIDI配列（カスタム）を取り、`lib/fretboard.js` の `resolveOpenMidis()` で解決。表示範囲は `fretStart/fretEnd`（開始>0でナット・開放非表示、ウィンドウ正規化は `makePosAt`）。音色は `lib/audio.js` の `setSoundType()`＋Sampler（`public/samples/guitar/README.md` 参照）。ダイアトニックは `lib/diatonic.js`（純粋関数）。メトロノームは audio.js の Transport/Loop ラッパー。
 - **2026-07-22: 追加でキー選択（F7#）＋カスタム切替時の構成音引き継ぎ＋InfoBar表記統一（コード/カスタムとも「C7 セブンス（7）」形式）を実装**。ダイアトニックのキーは `keyRoot` と共有に変更。
 - **2026-07-22: 総点検チェックポイント** — テスト32件全パス、本番ビルド成功、git作業ツリークリーン、ブラウザ実機でレンダリング正常（実コンソールエラーなし）。Phase 3 に進む準備完了。
+- **2026-07-22: Phase 4（F19, F21〜F25）完了**。保存 `lib/storage.js`（localStorage）＋`LibraryPanel.jsx`。リバース判定 F21 は既存のカスタムモード＋命名エンジンで達成。スケール提案 `lib/suggest.js`＋`ScaleSuggestPanel.jsx`。チューナー `lib/pitch.js`（自己相関、合成波テスト済み）＋`Tuner.jsx`（getUserMedia、実マイク検証は環境制約で未）。URL共有 `lib/share.js`（base64ハッシュ、`AppContext` 起動時に復元）。多弦・左利き＝`data/tunings.js` に7弦/ベース追加、`Fretboard.jsx` を動的弦数化＋`mx()` 左右反転、`handed` 状態＋`HandedToggle.jsx`。テスト49件・ビルドパス、実機で左利き反転・7弦・スケール提案・保存/共有ラウンドトリップ・F21再判定・チューナーUIを確認。F20（同期）はバックエンド必要のため未着手。
 - **2026-07-22: Phase 3（F15〜F18）完了**。進行入力は `lib/parseChord.js`（テキスト→`{root,chordType,bass}`。空白/カンマ/縦棒区切り、分数コード対応、未知トークンは警告）＋「現在のコードを追加」ボタン。状態は `progression: [{root,chordType,bass,iv}]`。再生は `lib/audio.js` の `startProgression()`（Tone.Loop、1コード=n拍、Tone.Draw で `onStep` を描画同期→アプリ状態を更新して指板・InfoBar・ダイアトニック・五度圏が追従）。クリック（メトロノーム音）ON/OFF・ループ・移調（±半音で進行全体）対応。`ProgressionBar.jsx`。テスト40件・ビルドパス、モバイル横はみ出しなし、実機で入力/再生連動/移調を確認。テキスト入力→五度圏選択の起点化（仕様の入力方法③）は未実装（任意拡張）。
 
 ## 9. 開発ルール / 注意点
