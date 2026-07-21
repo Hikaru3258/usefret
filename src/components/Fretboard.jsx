@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../state/AppContext.jsx";
-import { CHORDS } from "../data/chords.js";
-import { SCALES } from "../data/scales.js";
 import { TUNINGS } from "../data/tunings.js";
+import { activeIntervals } from "../lib/selection.js";
 import { midiAt, pitchClass } from "../lib/fretboard.js";
 import { pcSet, labelFor } from "../lib/theory.js";
 import { playNote } from "../lib/audio.js";
@@ -39,11 +38,12 @@ const GRAIN_LINES = [0.09, 0.21, 0.33, 0.44, 0.58, 0.69, 0.81, 0.92].map((t, i) 
 }));
 
 export default function Fretboard() {
-  const { root, mode, chordType, scaleType, notation, tuning, fretEnd } = useApp();
+  const app = useApp();
+  const { root, notation, tuning, fretEnd } = app;
   const [pulse, setPulse] = useState(null); // { key, seq, isRoot, x, y }
 
   const openMidis = TUNINGS[tuning].open;
-  const intervals = mode === "chord" ? CHORDS[chordType].iv : SCALES[scaleType].iv;
+  const intervals = activeIntervals(app);
   const tones = useMemo(() => pcSet(root, intervals), [root, intervals]);
   const fx = useMemo(() => fretPositions(fretEnd), [fretEnd]);
 

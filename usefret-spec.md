@@ -108,9 +108,10 @@ usefret/
 ```js
 {
   root: 0,            // ルートのピッチクラス 0..11 （0=C）
-  mode: "chord",      // "chord" | "scale"
+  mode: "chord",      // "chord" | "scale" | "custom"
   chordType: "M",     // data/chords.js のキー
   scaleType: "major", // data/scales.js のキー
+  customIv: [0,4,7],  // カスタムコードのインターバル（0=ルートは常に含む）
   notation: "en",     // "en"(英語) | "do"(ドレミ) | "deg"(度数)
   tuning: "standard", // data/tunings.js のキー（Phase 2〜。カスタムは配列も許容）
   soundType: "synth", // "synth" | "guitar"（Phase 2〜）
@@ -172,6 +173,8 @@ usefret/
 **F6. 表記切替（`NotationTabs.jsx`）** — 「英語 / ドレミ / 度数」タブ。`notation` を更新。指板の円ラベルと InfoBar の表記が即座に切り替わる。度数はルートに連動する。
 
 **F7. 情報表示（`InfoBar.jsx`）** — 「◯（ルート）＋種類名」と構成音一覧を、現在の表記で表示。ルートは強調。
+
+**F7+. カスタムコード（`ChordBuilder.jsx`・実装済みの追加機能）** — モードタブに「カスタム」を追加。ルートからの12音（半音）を「音名＋度数」の2段ラベルのボタンで並べ、タップで構成音をトグル選択できる（ルート=度数1は固定で外せない）。選択インターバルは `customIv` に保持し、ルート変更で移調（形が追従）する。指板・再生（和音）も `customIv` に連動。選択が `chords.js` の定義と一致するときは InfoBar にそのコード名を表示（判定は `lib/selection.js` の `matchChordKey`。既知テーブルとの完全一致のみで、転回・分数コードは Phase 4 の F21 で扱う）。
 
 ### Phase 2 — ○（コアの拡張）
 

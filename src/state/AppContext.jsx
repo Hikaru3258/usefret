@@ -2,9 +2,10 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 
 const initialState = {
   root: 0,            // ルートのピッチクラス 0..11 （0=C）
-  mode: "chord",      // "chord" | "scale"
+  mode: "chord",      // "chord" | "scale" | "custom"
   chordType: "M",     // data/chords.js のキー
   scaleType: "major", // data/scales.js のキー
+  customIv: [0, 4, 7], // カスタムコードのインターバル（0=ルートは常に含む）
   notation: "en",     // "en"(英語) | "do"(ドレミ) | "deg"(度数)
   tuning: "standard", // data/tunings.js のキー（Phase 2〜）
   soundType: "synth", // "synth" | "guitar"（Phase 2〜）

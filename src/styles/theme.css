@@ -131,6 +131,64 @@ html, body {
   font-weight: 700;
 }
 
+/* ---- カスタムコードビルダー ---- */
+
+.iv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.iv-btn {
+  min-width: 3rem;
+  padding: 0.32rem 0.45rem 0.36rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2c2115, #221a10);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.iv-btn .iv-note {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.1;
+}
+
+.iv-btn .iv-deg {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.iv-btn:hover { border-color: var(--brass-1); color: var(--brass-3); }
+.iv-btn:focus-visible { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+.iv-btn:active { transform: translateY(1px); }
+
+.iv-btn.is-active {
+  border-color: #b7a67e;
+  color: #241a0d;
+  background: linear-gradient(180deg, #fff8e8, var(--cream));
+  font-weight: 600;
+}
+
+.iv-btn.is-active .iv-deg { opacity: 0.65; }
+
+.iv-btn.is-root {
+  border-color: var(--root);
+  color: #1c1206;
+  background: linear-gradient(180deg, var(--root), var(--root-deep));
+  box-shadow: 0 0 14px rgba(255, 179, 64, 0.45);
+  cursor: default;
+  font-weight: 700;
+}
+
 /* ---- タブ（モード / 表記） ---- */
 
 .tab-strip {

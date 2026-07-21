@@ -1,15 +1,18 @@
+import { useApp } from "../state/AppContext.jsx";
 import RootSelector from "./RootSelector.jsx";
 import ModeTabs from "./ModeTabs.jsx";
 import TypeSelect from "./TypeSelect.jsx";
+import ChordBuilder from "./ChordBuilder.jsx";
 import NotationTabs from "./NotationTabs.jsx";
 import PlayButton from "./PlayButton.jsx";
 
 export default function ControlPanel() {
+  const { mode } = useApp();
   return (
     <section className="panel control-panel" aria-label="コントロール">
       <RootSelector />
       <ModeTabs />
-      <TypeSelect />
+      {mode === "custom" ? <ChordBuilder /> : <TypeSelect />}
       <NotationTabs />
       <PlayButton />
     </section>

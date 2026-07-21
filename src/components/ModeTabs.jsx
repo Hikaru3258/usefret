@@ -3,6 +3,7 @@ import { useApp } from "../state/AppContext.jsx";
 const MODES = [
   { key: "chord", label: "コード" },
   { key: "scale", label: "スケール" },
+  { key: "custom", label: "カスタム" },
 ];
 
 export default function ModeTabs() {

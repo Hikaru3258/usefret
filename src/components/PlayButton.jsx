@@ -1,17 +1,18 @@
 import { useApp } from "../state/AppContext.jsx";
-import { CHORDS } from "../data/chords.js";
-import { SCALES } from "../data/scales.js";
 import { playChord, playScale } from "../lib/audio.js";
+import { activeIntervals } from "../lib/selection.js";
 
 export default function PlayButton() {
-  const { root, mode, chordType, scaleType } = useApp();
-  const isChord = mode === "chord";
+  const app = useApp();
+  const { root, mode } = app;
+  const isChord = mode !== "scale"; // カスタムも和音として再生
 
   const handlePlay = () => {
+    const iv = activeIntervals(app);
     if (isChord) {
-      playChord(root, CHORDS[chordType].iv);
+      playChord(root, iv);
     } else {
-      playScale(root, SCALES[scaleType].iv);
+      playScale(root, iv);
     }
   };
 
