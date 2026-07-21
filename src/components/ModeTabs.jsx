@@ -1,4 +1,5 @@
 import { useApp } from "../state/AppContext.jsx";
+import { activeIntervals } from "../lib/selection.js";
 
 const MODES = [
   { key: "chord", label: "コード" },
@@ -7,7 +8,18 @@ const MODES = [
 ];
 
 export default function ModeTabs() {
-  const { mode, update } = useApp();
+  const app = useApp();
+  const { mode, update } = app;
+
+  const switchTo = (target) => {
+    if (target === mode) return;
+    // カスタムへ切り替えるときは、現在表示中のコード/スケールの構成音を引き継ぐ
+    if (target === "custom") {
+      update({ mode: "custom", customIv: activeIntervals(app) });
+    } else {
+      update({ mode: target });
+    }
+  };
 
   return (
     <div className="control-group">
@@ -20,7 +32,7 @@ export default function ModeTabs() {
             role="tab"
             aria-selected={mode === m.key}
             className={`tab-btn${mode === m.key ? " is-active" : ""}`}
-            onClick={() => update({ mode: m.key })}
+            onClick={() => switchTo(m.key)}
           >
             {m.label}
           </button>
