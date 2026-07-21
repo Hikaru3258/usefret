@@ -46,8 +46,8 @@ export default function Fretboard() {
   const openMidis = resolveOpenMidis(tuning);
   const intervals = activeIntervals(app);
   const tones = useMemo(() => pcSet(root, intervals), [root, intervals]);
-  // オンコードのベース音（構成音に含まれない場合だけ、専用スタイルで追加表示）
-  const bassPc = mode !== "scale" && bass != null && !tones.has(bass) ? bass : null;
+  // オンコードのベース音。構成音かどうかに関わらず専用スタイル（暗色＋真鍮縁）で表示する
+  const bassPc = mode !== "scale" && bass != null && bass !== root ? bass : null;
 
   // 表示ウィンドウ。fretStart>0 のときは開放弦ゾーンとナットを隠し、手前のフレットを左端に置く
   const baseIdx = fretStart === 0 ? 0 : fretStart - 1;
@@ -305,7 +305,7 @@ export default function Fretboard() {
               }
               const isRoot = pc === root;
               // ルートとベース音は再生のみ。それ以外の点灯音はタップで構成音から外す
-              const isRemovable = canEdit && isLit && !isRoot;
+              const isRemovable = canEdit && isLit && !isRoot && !isBass;
               const onTap = isRemovable
                 ? () => removeTone(si, f, pc)
                 : () => handleTap(si, f, midi, isRoot);

@@ -69,11 +69,18 @@ export default function InfoBar() {
             {labelFor(bass, root, notation)}
           </span>
         )}
-        {tones.map((t, i) => (
-          <span key={i} className={`tone-chip${i === 0 ? " is-root" : ""}`}>
-            {t}
-          </span>
-        ))}
+        {tones.map((t, i) => {
+          const isBassTone = hasBass && tonePcs[i] === bass;
+          return (
+            <span
+              key={i}
+              className={`tone-chip${i === 0 ? " is-root" : ""}${isBassTone ? " is-bass" : ""}`}
+              title={isBassTone ? "ベース音" : undefined}
+            >
+              {t}
+            </span>
+          );
+        })}
       </div>
     </section>
   );
