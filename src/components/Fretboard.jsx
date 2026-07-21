@@ -13,15 +13,11 @@ const BOARD_W = 1060;   // ナット〜最終フレットの幅
 const STR_TOP = 44;     // 1弦（最上段）のY
 const STR_GAP = 30;     // 弦の間隔
 const BOARD_PAD = 16;   // 指板の上下余白
-const NUM_STRINGS = 6;
+const BOARD_TOP = STR_TOP - BOARD_PAD;
 const MARKER_FRETS = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 const SVG_W = 1170;
-const SVG_H = 246;
 
 const stringY = (i) => STR_TOP + i * STR_GAP;
-const BOARD_TOP = STR_TOP - BOARD_PAD;
-const BOARD_BOTTOM = stringY(NUM_STRINGS - 1) + BOARD_PAD;
-const BOARD_MID_Y = (BOARD_TOP + BOARD_BOTTOM) / 2;
 
 // 実物に近いフレット間隔（平均律: 位置 = 1 - 2^(-n/12)）。
 // 表示ウィンドウ [baseIdx..fretEnd] を指板幅に正規化した位置関数を返す。
@@ -31,23 +27,34 @@ function makePosAt(baseIdx, fretEnd) {
   return n => NUT_X + ((raw(n) - raw(baseIdx)) / span) * BOARD_W;
 }
 
-// 木目（薄い横線）を決め打ちで描く
-const GRAIN_LINES = [0.09, 0.21, 0.33, 0.44, 0.58, 0.69, 0.81, 0.92].map((t, i) => ({
-  y: BOARD_TOP + t * (BOARD_BOTTOM - BOARD_TOP),
-  bow: (i % 2 === 0 ? 1 : -1) * (2 + (i % 3)),
-  opacity: 0.05 + (i % 3) * 0.02,
-}));
-
 export default function Fretboard() {
   const app = useApp();
-  const { root, mode, notation, tuning, fretStart, fretEnd, bass, update } = app;
+  const { root, mode, notation, tuning, fretStart, fretEnd, bass, handed, update } = app;
   const [pulse, setPulse] = useState(null); // { key, seq, isRoot, x, y }
 
   const openMidis = resolveOpenMidis(tuning);
+  const numStrings = openMidis.length;
   const intervals = activeIntervals(app);
   const tones = useMemo(() => pcSet(root, intervals), [root, intervals]);
-  // オンコードのベース音。構成音かどうかに関わらず専用スタイル（暗色＋真鍮縁）で表示する
   const bassPc = mode !== "scale" && bass != null && bass !== root ? bass : null;
+
+  // 弦数に応じた縦方向のジオメトリ
+  const boardBottom = stringY(numStrings - 1) + BOARD_PAD;
+  const boardMidY = (BOARD_TOP + boardBottom) / 2;
+  const svgH = boardBottom + 30; // フレット番号の分の余白
+  const grainLines = useMemo(
+    () => [0.09, 0.21, 0.33, 0.44, 0.58, 0.69, 0.81, 0.92].map((t, i) => ({
+      y: BOARD_TOP + t * (boardBottom - BOARD_TOP),
+      bow: (i % 2 === 0 ? 1 : -1) * (2 + (i % 3)),
+      opacity: 0.05 + (i % 3) * 0.02,
+    })),
+    [boardBottom]
+  );
+
+  // 左利き反転：X座標を水平ミラーする（テキストは反転せず位置だけ移す）
+  const isLeft = handed === "left";
+  const mx = (x) => (isLeft ? SVG_W - x : x);
+  const rectX = (x, w) => (isLeft ? SVG_W - x - w : x);
 
   // 表示ウィンドウ。fretStart>0 のときは開放弦ゾーンとナットを隠し、手前のフレットを左端に置く
   const baseIdx = fretStart === 0 ? 0 : fretStart - 1;
@@ -75,7 +82,6 @@ export default function Fretboard() {
   };
 
   // 指板タップで構成音を編集（コード/カスタムモード）。
-  // 表示中がコード定義でも、そのまま customIv に引き継いでカスタムモードへ移行する。
   const canEdit = mode !== "scale";
 
   const addTone = (stringIdx, fret, midi, pc) => {
@@ -97,6 +103,9 @@ export default function Fretboard() {
   const startMax = Math.min(15, fretEnd - 5);
   const endMin = fretStart + 5;
   const endMax = 24;
+
+  const openNameX = isLeft ? SVG_W - 16 : 16;
+  const openNameAnchor = isLeft ? "end" : "start";
 
   return (
     <div className="panel fretboard-card">
@@ -131,7 +140,7 @@ export default function Fretboard() {
       <div className="fretboard-scroll">
         <svg
           className="fretboard-svg"
-          viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+          viewBox={`0 0 ${SVG_W} ${svgH}`}
           role="img"
           aria-label="ギター指板"
         >
@@ -183,47 +192,47 @@ export default function Fretboard() {
 
           {/* 指板（木） */}
           <rect
-            x={NUT_X} y={BOARD_TOP}
-            width={posAt(fretEnd) - NUT_X + 14} height={BOARD_BOTTOM - BOARD_TOP}
+            x={rectX(NUT_X, posAt(fretEnd) - NUT_X + 14)} y={BOARD_TOP}
+            width={posAt(fretEnd) - NUT_X + 14} height={boardBottom - BOARD_TOP}
             rx="4" fill="url(#woodGrad)"
           />
-          {GRAIN_LINES.map((g, i) => (
+          {grainLines.map((g, i) => (
             <path
               key={i}
-              d={`M ${NUT_X + 6} ${g.y} Q ${NUT_X + BOARD_W / 2} ${g.y + g.bow} ${posAt(fretEnd) + 6} ${g.y}`}
+              d={`M ${mx(NUT_X + 6)} ${g.y} Q ${mx(NUT_X + BOARD_W / 2)} ${g.y + g.bow} ${mx(posAt(fretEnd) + 6)} ${g.y}`}
               stroke="#1c120a" strokeWidth="1" fill="none" opacity={g.opacity}
             />
           ))}
 
           {/* ポジションマーク */}
           {MARKER_FRETS.filter(f => f > baseIdx && f <= fretEnd).map(f => {
-            const cx = (posAt(f - 1) + posAt(f)) / 2;
+            const cx = mx((posAt(f - 1) + posAt(f)) / 2);
             return f === 12 ? (
               <g key={f}>
-                <circle cx={cx} cy={BOARD_MID_Y - STR_GAP} r="6.5" fill="url(#pearlGrad)" opacity="0.9" />
-                <circle cx={cx} cy={BOARD_MID_Y + STR_GAP} r="6.5" fill="url(#pearlGrad)" opacity="0.9" />
+                <circle cx={cx} cy={boardMidY - STR_GAP} r="6.5" fill="url(#pearlGrad)" opacity="0.9" />
+                <circle cx={cx} cy={boardMidY + STR_GAP} r="6.5" fill="url(#pearlGrad)" opacity="0.9" />
               </g>
             ) : (
-              <circle key={f} cx={cx} cy={BOARD_MID_Y} r="6.5" fill="url(#pearlGrad)" opacity="0.85" />
+              <circle key={f} cx={cx} cy={boardMidY} r="6.5" fill="url(#pearlGrad)" opacity="0.85" />
             );
           })}
 
           {/* フレット（真鍮） */}
           {fretList.map(f => (
-            <rect key={f} x={posAt(f) - 1.6} y={BOARD_TOP} width="3.2" height={BOARD_BOTTOM - BOARD_TOP} fill="url(#brassGrad)" rx="1.4" />
+            <rect key={f} x={rectX(posAt(f) - 1.6, 3.2)} y={BOARD_TOP} width="3.2" height={boardBottom - BOARD_TOP} fill="url(#brassGrad)" rx="1.4" />
           ))}
 
           {/* ナット（開放弦を表示しているときだけ） */}
           {fretStart === 0 && (
-            <rect x={NUT_X - 5} y={BOARD_TOP - 2} width="9" height={BOARD_BOTTOM - BOARD_TOP + 4} rx="3" fill="url(#nutGrad)" />
+            <rect x={rectX(NUT_X - 5, 9)} y={BOARD_TOP - 2} width="9" height={boardBottom - BOARD_TOP + 4} rx="3" fill="url(#nutGrad)" />
           )}
 
           {/* 弦（低音弦ほど太い） */}
           {openMidis.map((_, i) => (
             <line
               key={i}
-              x1={NUT_X - 5} y1={stringY(i)}
-              x2={posAt(fretEnd) + 14} y2={stringY(i)}
+              x1={mx(NUT_X - 5)} y1={stringY(i)}
+              x2={mx(posAt(fretEnd) + 14)} y2={stringY(i)}
               stroke={i < 3 ? "#d9cdb4" : "#b39a6f"}
               strokeWidth={1.1 + i * 0.42}
               opacity="0.9"
@@ -232,11 +241,11 @@ export default function Fretboard() {
 
           {/* フレット番号 */}
           {fretList.map(f => {
-            const cx = (posAt(f - 1) + posAt(f)) / 2;
+            const cx = mx((posAt(f - 1) + posAt(f)) / 2);
             const marked = MARKER_FRETS.includes(f);
             return (
               <text
-                key={f} x={cx} y={BOARD_BOTTOM + 22}
+                key={f} x={cx} y={boardBottom + 22}
                 textAnchor="middle"
                 fontFamily="var(--font-mono)" fontSize="10"
                 fill={marked ? "var(--brass-2)" : "var(--text-dim)"}
@@ -246,10 +255,11 @@ export default function Fretboard() {
             );
           })}
 
-          {/* 開放弦名（左端） */}
+          {/* 開放弦名（低音側端） */}
           {openMidis.map((m, i) => (
             <text
-              key={i} x={16} y={stringY(i) + 3.5}
+              key={i} x={openNameX} y={stringY(i) + 3.5}
+              textAnchor={openNameAnchor}
               fontFamily="var(--font-mono)" fontSize="12"
               fill="var(--text-dim)"
             >
@@ -262,7 +272,7 @@ export default function Fretboard() {
             <circle
               key={pulse.seq}
               className="pulse-ring"
-              cx={pulse.x} cy={pulse.y} r="13"
+              cx={mx(pulse.x)} cy={pulse.y} r="13"
               fill="none"
               stroke={pulse.isRoot ? "var(--root)" : "var(--cream)"}
               strokeWidth="2"
@@ -277,7 +287,7 @@ export default function Fretboard() {
               const pc = pitchClass(midi);
               const isBass = bassPc !== null && pc === bassPc;
               const isLit = tones.has(pc);
-              const cx = noteX(f);
+              const cx = mx(noteX(f));
               const cy = stringY(si);
               if (!isLit && !isBass) {
                 // 空白ポジション：タップで構成音に追加（コード/カスタムモードのみ）
@@ -304,7 +314,6 @@ export default function Fretboard() {
                 );
               }
               const isRoot = pc === root;
-              // ルートとベース音は再生のみ。それ以外の点灯音はタップで構成音から外す
               const isRemovable = canEdit && isLit && !isRoot && !isBass;
               const onTap = isRemovable
                 ? () => removeTone(si, f, pc)

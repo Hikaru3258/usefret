@@ -6,5 +6,8 @@ export const TUNINGS = {
   wholeDown: { name: "全音下げ",         open: [62,57,53,48,43,38] },
   dropD:     { name: "ドロップD",         open: [64,59,55,50,45,38] },
   dadgad:    { name: "DADGAD",          open: [62,57,55,50,45,38] },
+  // 多弦（F25）。open は「上=高音弦 → 下=低音弦」の順
+  sevenString: { name: "7弦 (BEADGBE)", open: [64,59,55,50,45,40,35] },
+  bass4:       { name: "ベース4弦 (GDAE)", open: [43,38,33,28] },
 };
 // カスタムチューニングは open:[...] を直接差し替える。
